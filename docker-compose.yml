@@ -1,0 +1,164 @@
+# Agentics OS — production-leaning single-host topology.
+#
+# Services:
+#   postgres  durable shared database (required for more than one web instance)
+#   migrate   one-shot schema/migration runner, completes before web/workers start
+#   web       FastAPI + static frontend
+#   worker-1  durable queue worker (separate process)
+#   worker-2  second queue worker (proves concurrent claiming; scale as needed)
+#   caddy     optional HTTPS reverse proxy (profile: proxy)
+#
+# Copy `.env.example` to `.env` for local overrides and create a real secret file
+# for the database password. Never commit production secrets.
+#
+# Required in the environment or a compose `.env` file:
+#   POSTGRES_PASSWORD=<strong-random-password>
+# The password is embedded in a URL, so use a URL-safe value (or set a fully
+# encoded AGENTICS_DATABASE_URL yourself). The bundled pg_dump is from
+# PostgreSQL 15, which matches the postgres image below.
+#
+# Optional:
+#   POSTGRES_USER=agentics
+#   POSTGRES_DB=agentics
+#   AGENTICS_CORS_ORIGINS=https://app.example.com
+#   AGENTICS_DOMAIN=app.example.com   (for the caddy profile)
+#
+# Start the stack:            docker compose up -d --build
+# Start with HTTPS proxy:     docker compose --profile proxy up -d --build
+# Run a migration explicitly: docker compose run --rm migrate
+
+x-app-environment: &app-environment
+  AGENTICS_DATA_DIR: "/data"
+  AGENTICS_DATABASE_URL: "postgresql://${POSTGRES_USER:-agentics}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agentics}"
+  AGENTICS_ENV: "production"
+  AGENTICS_ALLOW_ANONYMOUS_DEFAULT: "false"
+  AGENTICS_BILLING_MODE: "simulated"
+  AGENTICS_RATE_LIMIT_ENABLED: "true"
+  AGENTICS_RATE_LIMIT_BACKEND: "database"
+  AGENTICS_AUTH_RATE_LIMIT_PER_MINUTE: "10"
+  AGENTICS_RATE_LIMIT_PER_MINUTE: "120"
+  AGENTICS_LOG_FORMAT: "json"
+  AGENTICS_BACKUP_BEFORE_MIGRATION: "true"
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:-agentics}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}"
+      POSTGRES_DB: "${POSTGRES_DB:-agentics}"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-agentics} -d ${POSTGRES_DB:-agentics}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  migrate:
+    build: .
+    image: agentics-os:local
+    command: ["python", "-m", "backend.migrate"]
+    environment: *app-environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  web:
+    build: .
+    image: agentics-os:local
+    command: ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *app-environment
+      AGENTICS_COOKIE_SECURE: "true"
+      AGENTICS_COOKIE_SAMESITE: "lax"
+      AGENTICS_TRUST_PROXY_HEADERS: "true"
+      AGENTICS_CORS_ORIGINS: "${AGENTICS_CORS_ORIGINS:-}"
+    ports:
+      # Bind to loopback by default; put Caddy/nginx in front for public traffic.
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - agentics-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
+  worker-1:
+    build: .
+    image: agentics-os:local
+    command:
+      [
+        "python", "-m", "backend.worker",
+        "--name", "worker-1",
+        "--queues", "default",
+        "--lease-seconds", "60",
+        "--poll-seconds", "2"
+      ]
+    environment: *app-environment
+    volumes:
+      - agentics-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  worker-2:
+    build: .
+    image: agentics-os:local
+    command:
+      [
+        "python", "-m", "backend.worker",
+        "--name", "worker-2",
+        "--queues", "default",
+        "--lease-seconds", "60",
+        "--poll-seconds", "2"
+      ]
+    environment: *app-environment
+    volumes:
+      - agentics-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # Optional HTTPS reverse proxy. Enable with: --profile proxy
+  # Point DNS at the host first and set AGENTICS_DOMAIN. Caddy obtains and
+  # renews certificates automatically; no certificate files are stored here.
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["proxy"]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      AGENTICS_DOMAIN: "${AGENTICS_DOMAIN:-localhost}"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pg-data:
+  agentics-data:
+  caddy-data:
+  caddy-config:

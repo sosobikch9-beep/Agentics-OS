@@ -1,0 +1,73 @@
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg-0: #06080f;
+  --bg-1: #090d18;
+  --bg-2: #0e1424;
+  --panel: rgba(14, 20, 34, 0.72);
+  --panel-solid: #0e1424;
+  --panel-raised: #121a2c;
+  --panel-hover: #162036;
+  --input: rgba(6, 9, 17, 0.72);
+
+  /* Lines */
+  --border: rgba(148, 163, 184, 0.11);
+  --border-strong: rgba(148, 163, 184, 0.2);
+  --border-accent: rgba(110, 145, 255, 0.4);
+
+  /* Text */
+  --text: #e9eefb;
+  --text-soft: #a9b4ca;
+  --text-muted: #6f7d98;
+  --text-faint: #4c5872;
+
+  /* Accents */
+  --blue: #5b8cff;
+  --blue-soft: #8aa9ff;
+  --violet: #8b5cf6;
+  --violet-soft: #b79bff;
+  --cyan: #4fd1c5;
+  --amber: #f6c177;
+  --rose: #fb7185;
+  --green: #34d399;
+  --red: #f87171;
+
+  /* Gradients */
+  --grad-brand: linear-gradient(135deg, #5b8cff 0%, #8b5cf6 58%, #6a7dff 100%);
+  --grad-brand-soft: linear-gradient(135deg, rgba(91, 140, 255, 0.16), rgba(139, 92, 246, 0.1));
+  --grad-surface: linear-gradient(160deg, rgba(91, 140, 255, 0.09), rgba(139, 92, 246, 0.05) 45%, transparent 78%);
+  --grad-panel: linear-gradient(165deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 44%);
+
+  /* Radii */
+  --r-xs: 8px;
+  --r-sm: 11px;
+  --r-md: 15px;
+  --r-lg: 21px;
+  --r-xl: 28px;
+  --r-full: 999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 16px 38px -22px rgba(0, 0, 0, 0.85);
+  --shadow-lg: 0 34px 80px -30px rgba(0, 0, 0, 0.9);
+  --glow-blue: 0 0 0 1px rgba(91, 140, 255, 0.25), 0 14px 40px -14px rgba(91, 140, 255, 0.4);
+
+  /* Type */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Layout */
+  --sidebar-w: 268px;
+  --topbar-h: 66px;
+  --content-max: 1400px;
+  --gutter: 18px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --speed: 180ms;
+}
+
+@media (min-width: 760px) {
+  :root {
+    --gutter: 28px;
+  }
+}

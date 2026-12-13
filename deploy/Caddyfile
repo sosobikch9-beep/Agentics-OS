@@ -1,0 +1,27 @@
+# Agentics OS — Caddy reverse proxy with automatic HTTPS.
+#
+# Used by the optional `caddy` service in docker-compose.yml:
+#   AGENTICS_DOMAIN=app.example.com docker compose --profile proxy up -d --build
+#
+# Caddy obtains and renews TLS certificates automatically. The app already sets
+# HSTS, CSP and other security headers, so the proxy only needs to forward
+# traffic and preserve the real client address.
+
+{$AGENTICS_DOMAIN:localhost} {
+	encode zstd gzip
+
+	# Forward the original scheme and client address. Restrict trusted proxies
+	# to this compose network; the app trusts X-Forwarded-For in production.
+	reverse_proxy web:8000 {
+		header_up X-Real-IP {remote_host}
+	}
+
+	# Keep request bodies bounded; the app does not accept large uploads.
+	request_body {
+		max_size 2MB
+	}
+
+	# Never cache API responses.
+	@api path /api/*
+	header @api Cache-Control "no-store"
+}

@@ -1,0 +1,62 @@
+# Render Blueprint — Agentics OS $0 staging web service.
+#
+# This is intentionally limited:
+#   * one free web service, no paid background worker
+#   * no persistent disk (Render free has none)
+#   * the service sleeps after inactivity and cold-starts on the next request
+#   * Supabase provides the PostgreSQL database; its URL is entered in the
+#     Render dashboard and is never stored in this file
+#
+# Create the service by pointing Render at this repository and applying the
+# blueprint. Replace the database URL placeholder in the dashboard when asked.
+services:
+  - type: web
+    name: agentics-os-staging
+    runtime: python
+    plan: free
+    branch: main
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt -r requirements-postgres.txt
+    startCommand: python -m uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      - key: AGENTICS_ENV
+        value: production
+      - key: AGENTICS_HOST
+        value: 0.0.0.0
+      - key: AGENTICS_ALLOW_ANONYMOUS_DEFAULT
+        value: "false"
+      - key: AGENTICS_BILLING_MODE
+        value: simulated
+      - key: AGENTICS_DATA_DIR
+        value: /tmp/agentics-data
+      - key: AGENTICS_DB_PATH
+        value: /tmp/agentics-data/agentics.db
+      - key: AGENTICS_DATABASE_URL
+        sync: false
+      - key: AGENTICS_BACKUP_BEFORE_MIGRATION
+        value: "false"
+      - key: AGENTICS_SESSION_COOKIE
+        value: agentics_staging_session
+      - key: AGENTICS_COOKIE_SECURE
+        value: "true"
+      - key: AGENTICS_COOKIE_SAMESITE
+        value: lax
+      - key: AGENTICS_TRUST_PROXY_HEADERS
+        value: "true"
+      - key: AGENTICS_HSTS_SECONDS
+        value: "31536000"
+      - key: AGENTICS_RATE_LIMIT_ENABLED
+        value: "true"
+      - key: AGENTICS_RATE_LIMIT_BACKEND
+        value: database
+      - key: AGENTICS_AUTH_RATE_LIMIT_PER_MINUTE
+        value: "10"
+      - key: AGENTICS_RATE_LIMIT_PER_MINUTE
+        value: "120"
+      - key: AGENTICS_LOG_FORMAT
+        value: json
+      - key: AGENTICS_WORKER_VERSION
+        value: staging

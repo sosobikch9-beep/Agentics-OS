@@ -1,0 +1,11 @@
+# Optional PostgreSQL driver (Phase 9).
+#
+# The application imports SQLite unconditionally and selects PostgreSQL only when
+# AGENTICS_DATABASE_URL starts with postgres:// or postgresql://. Install this file
+# in any image or host that talks to PostgreSQL:
+#
+#     pip install -r requirements-postgres.txt
+#
+# The binary wheel bundles libpq so no system PostgreSQL libraries are required.
+-r requirements.txt
+psycopg[binary]>=3.2,<4.0

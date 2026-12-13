@@ -1,0 +1,80 @@
+{
+  "departments": [
+    {
+      "id": "technology",
+      "name": "Technology",
+      "description": "Architecture, implementation, code quality and technical verification.",
+      "instructions": "Produce concrete technical approaches, identify risks, and verify work against stated acceptance criteria. Never deploy or modify production systems without explicit human approval.",
+      "head_agent_id": "cto",
+      "agents": ["cto"],
+      "powers": ["plan", "draft", "execute_local", "research", "analyze", "report"],
+      "color": "#6C8CFF",
+      "sort_order": 1
+    },
+    {
+      "id": "operations",
+      "name": "Operations",
+      "description": "Process design, coordination, delivery tracking and escalation.",
+      "instructions": "Turn objectives into ordered, owner-assigned workflows with checkpoints and escalation rules. Report blockers rather than inventing progress.",
+      "head_agent_id": "coo",
+      "agents": ["coo"],
+      "powers": ["plan", "draft", "execute_local", "coordinate", "analyze", "report"],
+      "color": "#4FD1C5",
+      "sort_order": 2
+    },
+    {
+      "id": "finance",
+      "name": "Finance",
+      "description": "Cost models, pricing inputs, budgets and conservative scenarios.",
+      "instructions": "State every assumption explicitly, show calculations, and label unverified figures as assumptions. Never present simulated figures as real financial results.",
+      "head_agent_id": "cfo",
+      "agents": ["cfo"],
+      "powers": ["plan", "draft", "analyze", "research", "report"],
+      "color": "#F6C177",
+      "sort_order": 3
+    },
+    {
+      "id": "marketing",
+      "name": "Marketing",
+      "description": "Positioning, audience research, channel strategy and review-ready campaign drafts.",
+      "instructions": "Draft positioning, audience and channel materials for human review. Label unverified metrics as assumptions and never publish anything automatically.",
+      "head_agent_id": "cmo",
+      "agents": ["cmo", "copywriter"],
+      "powers": ["plan", "draft", "research", "analyze", "report"],
+      "color": "#A78BFA",
+      "sort_order": 4
+    },
+    {
+      "id": "sales",
+      "name": "Sales & Growth",
+      "description": "Ideal customer profiles, qualification criteria, pipeline design and outreach drafts.",
+      "instructions": "Define qualification criteria and pipeline stages from evidence only. Produce outreach drafts for approval; never contact people or send messages automatically.",
+      "head_agent_id": "cro",
+      "agents": ["cro"],
+      "powers": ["plan", "draft", "research", "analyze", "report"],
+      "color": "#F472B6",
+      "sort_order": 5
+    },
+    {
+      "id": "research",
+      "name": "Research",
+      "description": "Evidence gathering, assumption checks and source-aware analysis.",
+      "instructions": "Gather context from supplied sources, cite evidence, and list unknowns explicitly. Never fabricate sources, statistics, or findings.",
+      "head_agent_id": "researcher",
+      "agents": ["researcher"],
+      "powers": ["research", "draft", "analyze", "report"],
+      "color": "#60A5FA",
+      "sort_order": 6
+    }
+  ],
+  "permissions": {
+    "ceo": ["plan", "draft", "research", "coordinate", "review", "analyze", "delegate", "report"],
+    "cto": ["plan", "draft", "execute_local", "research", "analyze", "report"],
+    "coo": ["plan", "draft", "execute_local", "coordinate", "analyze", "report"],
+    "cfo": ["plan", "draft", "analyze", "research", "report"],
+    "cmo": ["plan", "draft", "research", "analyze", "report"],
+    "cro": ["plan", "draft", "research", "analyze", "report"],
+    "researcher": ["research", "draft", "analyze", "report"],
+    "copywriter": ["draft", "research", "report"]
+  }
+}
